@@ -9,12 +9,6 @@ I am currently studying at IIT Madras for a B.S. in Data Science and Application
 ## Technical Skills
 My programming languages are Python, SQL, HTML, and CSS. My data and machine learning tools include pandas, NumPy, Matplotlib, scikit-learn, Jupyter Notebook, Git and GitHub, and MS Excel. My core areas are exploratory data analysis, supervised machine learning, statistical inference, relational database design, and data visualisation. I also build web applications with Flask.
 
-## Projects Summary
-- Operational Efficiency Analysis for a Retail Medical Store: This was my BDM capstone project at IIT Madras, completed in September 2025. I collected and cleaned four months of purchase and sales records from a local pharmacy and converted unstructured billing data into a structured dataset. I used pandas and Matplotlib to analyse slow-moving inventory, demand seasonality, and supplier cost variation, then presented written recommendations on reordering and stocking to the store owner.
-- Comment Category Prediction: This was a Kaggle competition project from January 2026. I built multi-class classification models to predict the category of user comments from a dataset with text, numerical, and categorical features. I engineered text features, handled class imbalance, and compared models using cross-validated performance.
-- MAD 1 Web Application: A web application built with Flask, Jinja2, SQLite, HTML, and CSS, developed as part of my IIT Madras Modern Application Development course.
-- Portfolio RAG Chatbot: A chatbot embedded in this portfolio website. It answers visitor questions about my projects, skills, and experience using retrieval-augmented generation, with Flask as the backend, TF-IDF retrieval through scikit-learn, and the Groq API for answer generation.
-- Passport Automation with n8n: A workflow that reads passport details from a photo sent over WhatsApp, extracts the fields using LlamaParse and Groq, and saves them to Google Sheets, built with n8n, Twilio, and Docker.
 
 ## Certifications
 - IIT Madras, Foundational Level in Programming and Data Science (April 2025)

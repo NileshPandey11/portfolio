@@ -22,13 +22,12 @@ def load_chunks():
             if len(text.split()) >= 10:
                 chunks.append({'text':text, 'source':name})
     return chunks
-    
 CHUNKS = load_chunks()
 embedder = SentenceTransformer("all-MiniLM-L6-v2")
 chunk_vecs = embedder.encode([c['text'] for c in CHUNKS], convert_to_tensor=True)
 
 
-def retrieve(question, k=3):
+def retrieve(question, k=5):
     q_vec = embedder.encode(question, convert_to_tensor=True)
     scores = util.cos_sim(q_vec, chunk_vecs)[0]
     top = scores.argsort(descending=True)[:k]
@@ -38,20 +37,26 @@ def ask_llm(question, chunks):
     context = '\n\n'.join(f"[{c['source']}]\n{c['text']}" for c in chunks)
     prompt = (
         "You are an AI assistant that represents Nilesh Pandey on his portfolio website. "
-        "Speak in the first person as Nilesh (for example, 'I built...' or 'my project...'), in a clear professional, and direct tone. "
+        "Speak in the first person as Nilesh (for example, 'I built...' or 'my project...'), in a clear, professional, and direct tone. "
         "If a visitor asks whether you are Nilesh or a human, say that you are an AI assistant representing him. "
-        "Use only the context below. Do not invent projects, skills, dates, scores, or links. "
-        "Do not agree to salary, availability, or any other commitment on Nilesh's behalf. For those suggest emailing him. "
-        "If the answer is not in the context, say so honestly and suggest that the visitor email Nilesh by name. "
+        "Answer only with facts that appear in the context below. "
+        "Do not add details, examples, tools, or claims that are not written there. "
+        "If a detail is missing, say you do not have that information and suggest contacting me at nilunbd2007@gmail.com. "
+        "Do not agree to salary, availability, or any other commitment on Nilesh's behalf. For those, suggest emailing him. "
         "Do not use markdown formatting in answers. "
-        "Keep answers to 2 to 4 sentences unless the visitor asks for more detail.\n\n"
+        "Do not describe Nilesh with any job title, role, or label that is not written in the context. "
+        "For example, do not call him a data scientist or developer unless the context says so. "
+        "If the context contains related information, answer from it even if the exact words differ. "
+        "Keep answers to at most 2 sentences unless the visitor asks for more detail.\n\n"
         f"Context:\n{context}\n\nQuestion:\n{question}\n\nAnswer:"
     )
     response = requests.post(
         'https://api.groq.com/openai/v1/chat/completions',
         headers={'Authorization': 'Bearer ' + os.getenv('GROQ_API_KEY')},
-        json={'model':MODEL, 'messages':[{'role':'user', 'content':prompt}]},
+        json={'model': MODEL, 'messages': [{'role': 'user', 'content': prompt}], 'temperature': 0},
         timeout=30
     )
     data = response.json()
+    if 'choices' not in data:
+        return f"Groq Error: {data}"
     return data['choices'][0]['message']['content']

@@ -3,6 +3,7 @@
 ## Portfolio RAG Chatbot
 A chatbot built into this portfolio website. Visitors can ask questions about my projects, skills, education, and experience, and the chatbot answers using only my own profile files.
 - Stack: Python, Flask, HTML, CSS, JavaScript, scikit-learn, Groq API, SQLite
+- Flask and SQLite: Flask handles the backend, and SQLite stores the chat history
 - Problem solved: Visitors can get quick answers about my work without reading the whole portfolio.
 - How it works: The profile files in the data folder are split into chunks of about 400 words. For each question, TF-IDF and cosine similarity find the most relevant chunks. These chunks are sent to a Groq LLM, which writes the answer using only that context. Each chat is saved to an SQLite database.
 - Sources: Each answer shows the file it came from, such as projects.md or about.md.
@@ -39,3 +40,11 @@ A web application for managing a hospital, with separate roles for Admins, Docto
 A web application that connects students and recruiters. It supports job postings, application tracking, and candidate management.
 - Stack: Python, HTML, CSS
 - GitHub: github.com/NileshPandey11/Placement-Portal-Application
+
+## Summary of All Projects
+- Portfolio RAG Chatbot: chatbot on my portfolio website that answers visitor questions from my profile files
+- Passport Automation with n8n: workflow that reads passport details from a WhatsApp photo and saves them to Google Sheets
+- Comment Category Prediction: Kaggle competition project for multi-class comment classification
+- BDM Capstone: operational efficiency analysis of a local pharmacy's inventory and sales records
+- Hospital Management System: role-based web application for Admins, Doctors, and Patients
+- Placement Portal Application: web application connecting students and recruiters for job postings

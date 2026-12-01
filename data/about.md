@@ -23,8 +23,8 @@ I am looking for a data analytics or data science internship where I can apply a
 ## Working Style and Strengths
 I am comfortable working on my own and in teams. My strengths are taking messy, unstructured data and making it usable, explaining technical results in simple business language, and learning new tools quickly by building small projects. I prefer hands-on learning, so most of my skills come from building and debugging real projects.
 
-## Contact
-- Email: nilunbd2007@gmail.com
+## Contact Information
+- Email address: nilunbd2007@gmail.com
 - GitHub: https://github.com/NileshPandey11
 - LinkedIn: https://www.linkedin.com/in/nilesh-pandey-1a403933a/
 - Location: Najibabad, Uttar Pradesh, India

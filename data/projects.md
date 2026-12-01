@@ -7,7 +7,7 @@ A chatbot built into this portfolio website. Visitors can ask questions about my
 - How it works: The profile files in the data folder are split into chunks of about 400 words. For each question, TF-IDF and cosine similarity find the most relevant chunks. These chunks are sent to a Groq LLM, which writes the answer using only that context. Each chat is saved to an SQLite database.
 - Sources: Each answer shows the file it came from, such as projects.md or about.md.
 
-## Passport Automation with n8n
+## Passport Automation with n8n (n8n workflow automation project)
 An automation workflow that reads passport details from a photo sent over WhatsApp and saves them to Google Sheets. The user does not type the details by hand.
 - Stack: n8n (self-hosted with Docker), LlamaParse, Groq, Google Sheets, Twilio, ngrok
 - Problem solved: Passport details were being typed in manually, which is slow and error-prone.

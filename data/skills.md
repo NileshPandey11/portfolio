@@ -46,3 +46,6 @@
 - Modern Application Development
 - Networking, Cyber Security and Privacy, and Ethical Hacking (NPTEL)
 - Software Conceptual Design (NPTEL)
+
+## Strongest Skills
+My strongest skills are Python for data analysis, pandas and scikit-learn for machine learning, and SQL with relational database design. I have applied these in my BDM capstone, the Comment Category Prediction Kaggle project, and the Portfolio RAG Chatbot.

@@ -1,7 +1,5 @@
-import glob
-import os
+import glob, os, requests, json, hashlib
 from dotenv import load_dotenv
-import requests
 from sentence_transformers import SentenceTransformer, util
 
 
@@ -37,8 +35,8 @@ def ask_llm(question, chunks):
     context = '\n\n'.join(f"[{c['source']}]\n{c['text']}" for c in chunks)
     prompt = (
         "You are an AI assistant that represents Nilesh Pandey on his portfolio website. "
-        "Speak in the first person as Nilesh (for example, 'I built...' or 'my project...'), in a clear, professional, and direct tone. "
         "If a visitor asks whether you are Nilesh or a human, say that you are an AI assistant representing him. "
+        "Speak in the first person as Nilesh (for example, 'I built...' or 'my project...'), in a clear, professional, and direct tone. "
         "Answer only with facts that appear in the context below. "
         "Do not add details, examples, tools, or claims that are not written there. "
         "If a detail is missing, say you do not have that information and suggest contacting me at nilunbd2007@gmail.com. "
@@ -60,3 +58,27 @@ def ask_llm(question, chunks):
     if 'choices' not in data:
         return f"Groq Error: {data}"
     return data['choices'][0]['message']['content']
+
+CACHE_FILE = "results/cache.json"
+
+def _load_cache():
+    if os.path.exists(CACHE_FILE):
+        with open(CACHE_FILE, encoding='utf-8') as f:
+            return json.load(f)
+    return {}
+
+def _save_cache(cache):
+    os.makedirs(os.path.dirname(CACHE_FILE), exist_ok=True)
+    with open(CACHE_FILE, 'w', encoding='utf-8') as f:
+        json.dump(cache, f, ensure_ascii=False, indent=2)
+
+def ask_llm_cached(question, chunks):
+    cache = _load_cache()
+    key = hashlib.sha256((question + '|' + '|'.join(c['text'] for c in chunks)).encode('utf-8')).hexdigest()
+    if key in cache:
+        return cache[key]['answer']
+    answer = ask_llm(question, chunks)
+    if not answer.startswith('Groq Error'):
+        cache[key] = {'question': question, 'answer': answer}
+        _save_cache(cache)
+    return answer 

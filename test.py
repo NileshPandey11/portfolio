@@ -1,32 +1,10 @@
-# from rag import retrieve, ask_llm
-
-# questions = [
-#     'Which project used n8n?',
-#     'What is your education?',
-#     'Do you have any work experience',
-#     'What is your email?',
-# ]
-# for q in questions:
-#     print('\nQ:', q)
-#     for c in retrieve(q):
-#         print(' ', c['source'], '->', c['text'][:60])
+from rag import retrieve, ask_llm_cached
+import time
 
 
+# q = 'are you Nilesh?'
+# print("Answer:", ask_llm_cached(q, chunks))
 
-# q = 'What is your education?'
-# print(ask_llm(q, retrieve(q)))
-
-
-# questions= [
-#     "Are you Nilesh?",
-#     'Would you accept a salary of 10 LPA',
-#     'What is Your strongest skill?',
-# ]
-# for q in questions:
-#     print('\nQ:', q)
-#     print(ask_llm(q, retrieve(q)))
-
-from rag import retrieve, ask_llm
 
 QUESTIONS = [
     # EASY
@@ -87,10 +65,9 @@ QUESTIONS = [
     'Summarize all your projects in one line each.',
     'What is your phone number?',
 ]
-import time
 for q in QUESTIONS:
     chunks = retrieve(q)
     print(f"\nQ: {q}")
     print("Sources:", [c['source'] for c in chunks])
-    print("Answer:", ask_llm(q, chunks))
+    print("Answer:", ask_llm_cached(q, chunks))
     time.sleep(8)

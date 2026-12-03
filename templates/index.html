@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Chatbot</title>
+    <style>
+        body {
+            background: #0f172a;
+            color: white;
+            font-family: Arial, sans-serif;
+            margin: 0;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .chat {
+            width: 100%;
+            max-width: 480px;
+            height: 80vh;
+
+            background: #1e293b;
+            border-radius: 12px;
+
+            display: flex;
+            flex-direction: column;
+
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+
+        }
+        header {
+            padding: 16px;
+            background: #334155;
+            font-weight: 600;
+        }
+        #messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+
+        }
+        .msg {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            line-height: 1.4;
+            white-space: pre-wrap;
+
+        }
+        .bot {
+            align-self: flex-start;
+            background: #334155;
+        }
+        .user {
+            align-self: flex-end;
+            background: #2563eb;
+            color: #fff;
+        }
+        form {
+            display: flex;
+            gap: 8px;
+            padding: 12px;
+            border-top: 1px solid #334155;
+        }
+        input {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: #0f172a;
+            color: #e2e8f0;
+            font-size: 15px;
+        }
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+
+            background: #2563eb;
+            color: #fff;
+
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="chat">
+        <header>
+            Portfolio Chatbot
+        </header>
+        <div id="messages">
+            <div class="msg bot">
+                Hello! how can I help you?
+            </div>
+            <div class="msg user">
+                Tell me about your skills.
+            </div>
+        </div>
+        <form id="chat-form">
+            <input id="question" placeholder="Ask me anything..." autocomplete="off" required>
+
+            <button type="submit">
+                Send
+            </button>
+        </form>
+    </div>
+    <script>
+        const messages  = document.getElementById("messages");
+        const form = document.getElementById("chat-form");
+        const input = document.getElementById("question");
+
+        function addMessage(text, who) {
+            const div = document.createElement("div");
+            div.className = "msg " + who;
+            div.textContent = text;
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        async function getBotReply(question) {
+            const response = await fetch("/api/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({question: question})
+            });
+            const data = await response.json();
+            return data.answer;
+        }
+
+        form.addEventListener("submit", async function(event) {
+            event.preventDefault();
+            const question = input.value.trim();
+            if (!question) return;
+            addMessage(question, "user");
+            input.value = "";
+            const answer = await getBotReply(question);
+            addMessage(answer, "bot");
+        });
+    </script>
+</body>
+</html>

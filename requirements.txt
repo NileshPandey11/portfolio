@@ -1,0 +1,6 @@
+flask
+gunicorn
+python-dotenv
+requests
+sentence-transformers
+scikit-learn

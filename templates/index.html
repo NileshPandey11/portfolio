@@ -4,149 +4,821 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portfolio Chatbot</title>
+    <meta name="theme-color" content="#142927">
+    <title>Nilesh Pandey | Data Science & Web Portfolio</title>
+    <meta name="description"
+        content="Nilesh Pandey, Data Science student at IIT Madras. Projects in machine learning, data analysis, RAG chatbots and web apps.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Orelega+One&display=swap"
+        rel="stylesheet">
     <style>
-        body {
-            background: #0f172a;
-            color: white;
-            font-family: Arial, sans-serif;
-            margin: 0;
-
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
+        #zipLoader {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #0B1716;
         }
-        .chat {
-            width: 100%;
-            max-width: 480px;
-            height: 80vh;
 
-            background: #1e293b;
-            border-radius: 12px;
-
-            display: flex;
-            flex-direction: column;
-
+        html.zip-lock {
             overflow: hidden;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
 
-        }
-        header {
-            padding: 16px;
-            background: #334155;
-            font-weight: 600;
-        }
-        #messages {
-            flex: 1;
-            overflow-y: auto;
-            padding: 16px;
-
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-
-        }
-        .msg {
-            max-width: 80%;
-            padding: 10px 14px;
-            border-radius: 12px;
-            line-height: 1.4;
-            white-space: pre-wrap;
-
-        }
-        .bot {
-            align-self: flex-start;
-            background: #334155;
-        }
-        .user {
-            align-self: flex-end;
-            background: #2563eb;
-            color: #fff;
-        }
-        form {
-            display: flex;
-            gap: 8px;
-            padding: 12px;
-            border-top: 1px solid #334155;
-        }
-        input {
-            flex: 1;
-            padding: 10px;
-            border: none;
-            border-radius: 8px;
-            background: #0f172a;
-            color: #e2e8f0;
-            font-size: 15px;
-        }
-        button {
-            padding: 10px 16px;
-            border: none;
-            border-radius: 8px;
-
-            background: #2563eb;
-            color: #fff;
-
-            cursor: pointer;
+        /* Holds the hero animations until the zipper starts to open */
+        html.is-loading *,
+        html.is-loading *::before,
+        html.is-loading *::after {
+            animation-play-state: paused !important;
         }
     </style>
+    <script>
+        document.documentElement.classList.add('is-loading', 'zip-lock');
+        /* Safety net: never leave a visitor stuck behind the loader */
+        setTimeout(function () {
+            var l = document.getElementById('zipLoader');
+            if (l) l.remove();
+            document.documentElement.classList.remove('is-loading', 'zip-lock');
+        }, 12000);
+    </script>
+    <noscript>
+        <style>
+            #zipLoader {
+                display: none !important;
+            }
+
+            html.zip-lock {
+                overflow: auto !important;
+            }
+        </style>
+    </noscript>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/zipper-loader.js') }}" defer></script>
 </head>
 
 <body>
-    <div class="chat">
-        <header>
-            Portfolio Chatbot
-        </header>
-        <div id="messages">
-            <div class="msg bot">
-                Hello! how can I help you?
+    <div id="zipLoader" role="status" aria-label="Loading"></div>
+
+    <!-- ============ HERO ============ -->
+    <main class="hero" id="top">
+        <div class="teal_ellipse"></div>
+        <img class="my_pic" src="{{ url_for('static', filename='images/my_pic.png') }}" alt="Nilesh Pandey">
+        <h1 class="nilesh">Nilesh</h1>
+        <h1 class="pandey">Pandey</h1>
+
+        <p class="hero-role">Data Science student<br>IIT Madras</p>
+
+        <nav class="flipnav" id="flipNav" aria-label="Connect with Nilesh">
+            <div class="flip-rings" aria-hidden="true"></div>
+            <a class="flip-stage" id="flipLink" href="https://www.linkedin.com/in/nilesh-pandey-1a403933a/"
+                target="_blank" rel="noopener" aria-label="Connect with Nilesh on LinkedIn">
+                <span class="flip-page flip-under" aria-hidden="true">
+                    <span class="flip-label" id="flipUnderLabel">GitHub</span>
+                </span>
+                <span class="flip-page flip-over" id="flipOver">
+                    <span class="flip-label" id="flipOverLabel">LinkedIn</span>
+                </span>
+            </a>
+        </nav>
+        <section class="stage-chat" id="stageChat" aria-label="Chat with Nilesh’s AI assistant" aria-hidden="true">
+            <div class="stage-glow" aria-hidden="true"><i></i><i></i><i></i></div>
+
+            <header class="stage-head">
+                <span class="stage-title"><i class="stage-dot"></i>Nilesh’s AI assistant</span>
+                <button class="stage-close" id="stageClose" type="button" aria-label="Close chat">&times;</button>
+            </header>
+
+            <div class="stage-messages" id="stageMessages" role="log" aria-live="polite">
+                <div class="smsg bot greeting">Hi, I’m Nilesh’s AI assistant. Ask me about his projects, skills,
+                    education, or how to get in touch.</div>
+                <div class="stage-chips" id="stageChips">
+                    <button class="stage-chip" type="button" data-q="What are Nilesh’s core skills?">His skills</button>
+                    <button class="stage-chip" type="button" data-q="Tell me about Nilesh’s best projects.">His
+                        projects</button>
+                    <button class="stage-chip" type="button" data-q="How can I contact Nilesh?">Contact him</button>
+                </div>
             </div>
-            <div class="msg user">
-                Tell me about your skills.
+        </section>
+
+        <div class="hero-core">
+            <img class="hero-ball" src="{{ url_for('static', filename='images/teal_ball.png') }}" alt="" width="600"
+                height="600">
+
+            <form class="ask" id="askBar" role="search" autocomplete="off">
+                <span class="ask-liquid" aria-hidden="true">
+                    <i class="drop"></i><i class="drop"></i><i class="drop"></i>
+                    <i class="drop"></i><i class="drop"></i><i class="drop"></i>
+                </span>
+                <div class="ask-field">
+                    <input class="ask-input" id="askInput" type="text" maxlength="200"
+                        aria-label="Ask a question about Nilesh">
+                    <button class="ask-btn" type="submit" aria-label="Ask question">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="10.5" cy="10.5" r="6.5"></circle>
+                            <path d="M15.5 15.5 21 21"></path>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+        </div>
+        <div class="teal_border"></div>
+        <div class="white_border"></div>
+    </main>
+
+    <!-- ============ DOORS (About) ============ -->
+    <section class="doors" id="doors" aria-labelledby="doorsTitle">
+        <div class="doors-glow" aria-hidden="true"></div>
+
+        <h2 class="doors-title" id="doorsTitle">Open a door, see the craft.</h2>
+        <p class="doors-sub">Four disciplines, one builder. Hover over a door to step inside.</p>
+
+        <div class="doors-stage" id="doorsStage">
+
+            <!-- Door 1: Data Science -->
+            <div class="door-slot" style="--door:#1F4B46; --metal:#A4CAC6; --metal-ink:#142927;">
+                <button class="door" type="button" aria-expanded="false" aria-controls="door-info-1"
+                    aria-label="Data Science">
+                    <span class="door-frame">
+                        <span class="door-room"></span>
+                        <span class="door-leaf">
+                            <span class="door-plate">Data<br>Scientist</span>
+                            <span class="door-knob"></span>
+                        </span>
+                    </span>
+                    <span class="door-hint">Tap to enter</span>
+                </button>
+                <div class="door-info" id="door-info-1">
+                    <h3>Data Science</h3>
+                    <p class="door-kicker">From messy data to clear decisions.</p>
+                    <ul>
+                        <li>Data cleaning and exploratory analysis</li>
+                        <li>Statistical inference you can defend</li>
+                        <li>Machine learning with scikit-learn</li>
+                        <li>Reports written in plain business language</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Door 2: Web Development -->
+            <div class="door-slot" style="--door:#3B5755; --metal:#A4CAC6; --metal-ink:#142927;">
+                <button class="door" type="button" aria-expanded="false" aria-controls="door-info-2"
+                    aria-label="Web Development">
+                    <span class="door-frame">
+                        <span class="door-room"></span>
+                        <span class="door-leaf">
+                            <span class="door-plate">Web<br>Developer</span>
+                            <span class="door-knob"></span>
+                        </span>
+                    </span>
+                    <span class="door-hint">Tap to enter</span>
+                </button>
+                <div class="door-info" id="door-info-2">
+                    <h3>Web Development</h3>
+                    <p class="door-kicker">Complete web apps, built end to end.</p>
+                    <ul>
+                        <li>Flask and Jinja2 back ends</li>
+                        <li>Role-based systems, from hospitals to placements</li>
+                        <li>Responsive HTML, CSS and JavaScript</li>
+                        <li>Clean, maintainable Python</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Door 3: AI and Automation (light door, dark metal) -->
+            <div class="door-slot" style="--door:#A4CAC6; --metal:#142927; --metal-ink:#A4CAC6;">
+                <button class="door" type="button" aria-expanded="false" aria-controls="door-info-3"
+                    aria-label="AI and Automation">
+                    <span class="door-frame">
+                        <span class="door-room"></span>
+                        <span class="door-leaf">
+                            <span class="door-plate">AI &amp;<br>Automation</span>
+                            <span class="door-knob"></span>
+                        </span>
+                    </span>
+                    <span class="door-hint">Tap to enter</span>
+                </button>
+                <div class="door-info" id="door-info-3">
+                    <h3>AI and Automation</h3>
+                    <p class="door-kicker">Workflows that run on their own.</p>
+                    <ul>
+                        <li>RAG chatbots powered by the Groq API</li>
+                        <li>WhatsApp support flows with n8n and Twilio</li>
+                        <li>Document intake with LlamaParse</li>
+                        <li>Google Sheets as a live back end</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Door 4: Databases and Analytics -->
+            <div class="door-slot" style="--door:#2E6F67; --metal:#A4CAC6; --metal-ink:#142927;">
+                <button class="door" type="button" aria-expanded="false" aria-controls="door-info-4"
+                    aria-label="Databases and Analytics">
+                    <span class="door-frame">
+                        <span class="door-room"></span>
+                        <span class="door-leaf">
+                            <span class="door-plate">Database<br>Analyst</span>
+                            <span class="door-knob"></span>
+                        </span>
+                    </span>
+                    <span class="door-hint">Tap to enter</span>
+                </button>
+                <div class="door-info" id="door-info-4">
+                    <h3>Databases and Analytics</h3>
+                    <p class="door-kicker">Structured data, sharper answers.</p>
+                    <ul>
+                        <li>Relational database design</li>
+                        <li>SQL that answers real business questions</li>
+                        <li>Excel analysis and reporting</li>
+                        <li>Inventory and demand insights</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ============ CERTIFICATES ============ -->
+    <section class="certs" id="certificates" aria-labelledby="certsTitle">
+
+        <div class="cert-stage" id="certStage">
+
+            <!-- Heading on the left, text on the right of the fan -->
+            <div class="certs-side certs-left">
+                <h2 class="certs-title" id="certsTitle">Learning you can verify.</h2>
+            </div>
+            <div class="certs-side certs-right">
+                <p class="certs-sub">Five certificates from IIT Madras, IIT Bombay and IIT Kharagpur. Hover over a
+                    card to bring it forward, then click to check it at the source.</p>
+            </div>
+
+            <!-- Dial -->
+            <div class="cert-dial" aria-hidden="true">
+                <svg viewBox="0 0 400 400">
+                    <defs>
+                        <path id="certRing" d="M 200,200 m -172,0 a 172,172 0 1,1 344,0 a 172,172 0 1,1 -344,0"></path>
+                    </defs>
+                    <text>
+                        <textPath href="#certRing" textLength="1070" lengthAdjust="spacing">VERIFIED AT THE SOURCE •
+                            VERIFIED AT THE SOURCE • </textPath>
+                    </text>
+                </svg>
+                <div class="cert-dial-label">5 verified certificates</div>
+            </div>
+
+            <!-- Pointer zones: they stay put while the cards travel -->
+            <a class="cert-zone"
+                href="https://ds.study.iitm.ac.in/document_verification/4bc6fbad7ed0f1c9c43a0441eb59d8ca2a29ee66e5dc7b97ec551f3848e0e09c"
+                target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a>
+            <a class="cert-zone" href="https://nptel.ac.in/verify/NOC-32T9-T3P8-45V9S" target="_blank"
+                rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a>
+            <a class="cert-zone" href="https://nptel.ac.in/verify/NOC-9M9G-9BQV-0NH54" target="_blank"
+                rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a>
+            <a class="cert-zone" href="https://nptel.ac.in/verify/NOC-9BZG-QY8B-BWVRY" target="_blank"
+                rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a>
+            <a class="cert-zone" href="https://nptel.ac.in/verify/NOC-6JEF-VEC2-6KC8E" target="_blank"
+                rel="noopener noreferrer" tabindex="-1" aria-hidden="true"></a>
+
+            <!-- Cards -->
+            <div class="cert-wheel">
+
+                <a class="cert-card c-pale"
+                    href="https://ds.study.iitm.ac.in/document_verification/4bc6fbad7ed0f1c9c43a0441eb59d8ca2a29ee66e5dc7b97ec551f3848e0e09c"
+                    target="_blank" rel="noopener noreferrer"
+                    aria-label="Verify the Programming and Data Science foundational certificate from IIT Madras (opens in a new tab)">
+                    <span class="cert-face">
+                        <i class="cert-hole"></i>
+                        <span class="cert-year">2025</span>
+                        <span class="cert-emblem" aria-hidden="true"><span>IIT<b>M</b></span></span>
+                        <span class="cert-title">Programming and Data Science</span>
+                        <span class="cert-issuer">IIT Madras · Foundational Level</span>
+                        <span class="cert-meta"><span>30 Apr 2025</span><span>Completed</span></span>
+                    </span>
+                    <span class="cert-verify">Verify certificate ↗</span>
+                </a>
+
+                <a class="cert-card c-dark" href="https://nptel.ac.in/verify/NOC-32T9-T3P8-45V9S" target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Verify the Demystifying Networking certificate from IIT Bombay (opens in a new tab)">
+                    <span class="cert-face">
+                        <i class="cert-hole"></i>
+                        <span class="cert-year">2026</span>
+                        <span class="cert-emblem" aria-hidden="true"><span>IIT<b>B</b></span></span>
+                        <span class="cert-title">Demystifying Networking</span>
+                        <span class="cert-issuer">IIT Bombay · NPTEL</span>
+                        <span class="cert-meta"><span>4 weeks · Jul–Aug</span><span>Certified</span></span>
+                    </span>
+                    <span class="cert-verify">Verify certificate ↗</span>
+                </a>
+
+                <a class="cert-card c-mid" href="https://nptel.ac.in/verify/NOC-9M9G-9BQV-0NH54" target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Verify the Ethical Hacking certificate from IIT Kharagpur (opens in a new tab)">
+                    <span class="cert-face">
+                        <i class="cert-hole"></i>
+                        <span class="cert-year">2026</span>
+                        <span class="cert-emblem" aria-hidden="true"><span>IIT<b>KGP</b></span></span>
+                        <span class="cert-title">Ethical Hacking</span>
+                        <span class="cert-issuer">IIT Kharagpur · NPTEL</span>
+                        <span class="cert-meta"><span>12 weeks · Jul–Oct</span><span>Certified</span></span>
+                    </span>
+                    <span class="cert-verify">Verify certificate ↗</span>
+                </a>
+
+                <a class="cert-card c-pale" href="https://nptel.ac.in/verify/NOC-9BZG-QY8B-BWVRY" target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Verify the Cyber Security and Privacy certificate from IIT Madras (opens in a new tab)">
+                    <span class="cert-face">
+                        <i class="cert-hole"></i>
+                        <span class="cert-year">2026</span>
+                        <span class="cert-emblem" aria-hidden="true"><span>IIT<b>M</b></span></span>
+                        <span class="cert-title">Cyber Security and Privacy</span>
+                        <span class="cert-issuer">IIT Madras · NPTEL</span>
+                        <span class="cert-meta"><span>12 weeks · Jul–Oct</span><span>Certified</span></span>
+                    </span>
+                    <span class="cert-verify">Verify certificate ↗</span>
+                </a>
+
+                <a class="cert-card c-dark" href="https://nptel.ac.in/verify/NOC-6JEF-VEC2-6KC8E" target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Verify the Software Conceptual Design certificate from IIT Bombay (opens in a new tab)">
+                    <span class="cert-face">
+                        <i class="cert-hole"></i>
+                        <span class="cert-year">2026</span>
+                        <span class="cert-emblem" aria-hidden="true"><span>IIT<b>B</b></span></span>
+                        <span class="cert-title">Software Conceptual Design</span>
+                        <span class="cert-issuer">IIT Bombay · NPTEL</span>
+                        <span class="cert-meta"><span>4 weeks · Aug–Sep</span><span>Certified</span></span>
+                    </span>
+                    <span class="cert-verify">Verify certificate ↗</span>
+                </a>
+
             </div>
         </div>
-        <form id="chat-form">
-            <input id="question" placeholder="Ask me anything..." autocomplete="off" required>
+    </section>
 
-            <button type="submit">
-                Send
-            </button>
-        </form>
-    </div>
-    <script>
-        const messages  = document.getElementById("messages");
-        const form = document.getElementById("chat-form");
-        const input = document.getElementById("question");
+    <!-- Mini nav: appears after the hero -->
+    <nav class="mininav" id="miniNav" aria-label="Sections">
+        <a href="#doors">About</a>
+        <a href="#certificates">Certificates</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact">Contact</a>
+    </nav>
 
-        function addMessage(text, who) {
-            const div = document.createElement("div");
-            div.className = "msg " + who;
-            div.textContent = text;
-            messages.appendChild(div);
-            messages.scrollTop = messages.scrollHeight;
-        }
+    <!-- ============ SKILLS ============ -->
+    <section class="skills" id="skills" aria-labelledby="skillsTitle">
 
-        async function getBotReply(question) {
-            const response = await fetch("/api/chat", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({question: question})
-            });
-            const data = await response.json();
-            return data.answer;
-        }
+        <!-- Hand-drawn wobble for the sketched lines -->
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+            <filter id="skWobble" x="-5%" y="-5%" width="110%" height="110%">
+                <feTurbulence class="sk-turb" type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="1"
+                    result="n"></feTurbulence>
+                <feDisplacementMap in="SourceGraphic" in2="n" scale="4"></feDisplacementMap>
+            </filter>
+            <filter id="skWobbleSm" x="-10%" y="-10%" width="120%" height="120%">
+                <feTurbulence class="sk-turb" type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="1"
+                    result="n"></feTurbulence>
+                <feDisplacementMap in="SourceGraphic" in2="n" scale="1.8"></feDisplacementMap>
+            </filter>
+        </svg>
 
-        form.addEventListener("submit", async function(event) {
-            event.preventDefault();
-            const question = input.value.trim();
-            if (!question) return;
-            addMessage(question, "user");
-            input.value = "";
-            const answer = await getBotReply(question);
-            addMessage(answer, "bot");
-        });
-    </script>
+        <h2 class="sr-only" id="skillsTitle">Skills</h2>
+
+        <div class="sk-map" id="skMap">
+
+            <!-- Arrows and doodles are drawn by skills.js -->
+            <svg class="sk-arrows" viewBox="0 0 1200 800" aria-hidden="true" focusable="false">
+                <g class="sk-doodles">
+                    <!-- Light bulb -->
+                    <g transform="translate(600 112) scale(1.15)">
+                        <path pathLength="1"
+                            d="M0 -22 C-19 -22 -27 -5 -21 8 C-17 16 -13 20 -13 28 H13 C13 20 17 16 21 8 C27 -5 19 -22 0 -22 Z" />
+                        <path pathLength="1" d="M-10 35 H10 M-7 42 H7" />
+                        <path pathLength="1"
+                            d="M0 -38 V-30 M-26 -26 L-20 -20 M26 -26 L20 -20 M-36 -4 H-28 M36 -4 H28" />
+                    </g>
+                    <!-- Pencil and squiggle -->
+                    <g transform="translate(610 738)">
+                        <path pathLength="1" d="M-70 18 q10 -16 20 0 t20 0 t20 0 t20 0 t20 0" />
+                        <path pathLength="1" d="M34 -2 L74 -42 L86 -30 L46 10 Z" />
+                        <path pathLength="1" d="M34 -2 L28 16 L46 10 M74 -42 L80 -48 L92 -36 L86 -30" />
+                    </g>
+                    <!-- Sparkles -->
+                    <path class="sk-sp" pathLength="1" d="M120 46 l6 16 l16 6 l-16 6 l-6 16 l-6 -16 l-16 -6 l16 -6 Z" />
+                    <path class="sk-sp" pathLength="1"
+                        d="M1090 52 l5 13 l13 5 l-13 5 l-5 13 l-5 -13 l-13 -5 l13 -5 Z" />
+                    <path class="sk-sp" pathLength="1" d="M70 718 l5 13 l13 5 l-13 5 l-5 13 l-5 -13 l-13 -5 l13 -5 Z" />
+                    <path class="sk-sp" pathLength="1"
+                        d="M1138 690 l6 16 l16 6 l-16 6 l-6 16 l-6 -16 l-16 -6 l16 -6 Z" />
+                    <path class="sk-sp" pathLength="1"
+                        d="M480 640 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4 Z" />
+                    <path class="sk-sp" pathLength="1"
+                        d="M742 252 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4 Z" />
+                </g>
+                <g id="skArrows"></g>
+            </svg>
+
+            <!-- Centre: sketched cloud -->
+            <div class="sk-core">
+                <svg class="sk-cloud" viewBox="-190 -127 380 200" aria-hidden="true" focusable="false">
+                    <path class="sk-cloud-fill"
+                        d="M-120 62 C-168 62 -176 4 -134 -8 C-150 -62 -88 -86 -56 -58 C-40 -112 40 -116 58 -64 C96 -90 156 -58 134 -12 C178 -2 170 62 120 62 Z" />
+                    <path class="sk-cloud-line" pathLength="1"
+                        d="M-120 62 C-168 62 -176 4 -134 -8 C-150 -62 -88 -86 -56 -58 C-40 -112 40 -116 58 -64 C96 -90 156 -58 134 -12 C178 -2 170 62 120 62 Z" />
+                    <path class="sk-cloud-line sk-cloud-echo" pathLength="1" transform="translate(4 3)"
+                        d="M-120 62 C-168 62 -176 4 -134 -8 C-150 -62 -88 -86 -56 -58 C-40 -112 40 -116 58 -64 C96 -90 156 -58 134 -12 C178 -2 170 62 120 62 Z" />
+                </svg>
+                <div class="sk-core-text">
+                    <span class="sk-word">Skills</span>
+                    <span class="sk-hint" id="skHint" aria-live="polite">hover a branch</span>
+                </div>
+            </div>
+
+            <article class="sk-node sk-left" style="--x:33.5; --y:14; --i:0" data-key="programming">
+                <div class="sk-card" tabindex="0" role="group" aria-label="Programming">
+                    <div class="sk-text">
+                        <h3>Programming</h3>
+                        <ul class="sk-chips">
+                            <li class="strong"><span class="sk-star" aria-hidden="true">★</span>Python<span
+                                    class="sr-only"> (strongest skill)</span></li>
+                            <li class="strong"><span class="sk-star" aria-hidden="true">★</span>SQL<span
+                                    class="sr-only"> (strongest skill)</span></li>
+                            <li>HTML & CSS</li>
+                            <li>JavaScript</li>
+                        </ul>
+                    </div>
+                    <div class="sk-icon">
+                        <svg class="sk-ico" viewBox="0 0 64 64" aria-hidden="true">
+                            <rect x="5" y="9" width="54" height="38" rx="5" pathLength="1" />
+                            <path d="M20 55 H44 M32 47 V55" pathLength="1" />
+                            <path class="i-lb" d="M26 21 L17 28 L26 35" pathLength="1" />
+                            <path class="i-rb" d="M38 21 L47 28 L38 35" pathLength="1" />
+                            <path d="M35 19 L29 37" pathLength="1" />
+                        </svg>
+                    </div>
+                </div>
+            </article>
+
+            <article class="sk-node sk-left" style="--x:23.9; --y:38; --i:1" data-key="data">
+                <div class="sk-card" tabindex="0" role="group" aria-label="Data Analysis">
+                    <div class="sk-text">
+                        <h3>Data Analysis</h3>
+                        <ul class="sk-chips">
+                            <li class="strong"><span class="sk-star" aria-hidden="true">★</span>pandas<span
+                                    class="sr-only"> (strongest skill)</span></li>
+                            <li>NumPy</li>
+                            <li>Matplotlib</li>
+                            <li>MS Excel</li>
+                            <li>Exploratory analysis</li>
+                            <li>Statistical inference</li>
+                        </ul>
+                    </div>
+                    <div class="sk-icon">
+                        <svg class="sk-ico" viewBox="0 0 64 64" aria-hidden="true">
+                            <path d="M6 57 H58" pathLength="1" />
+                            <path class="i-bar" style="--n:0" d="M13 57 V42 H21 V57" pathLength="1" />
+                            <path class="i-bar" style="--n:1" d="M27 57 V32 H35 V57" pathLength="1" />
+                            <path class="i-bar" style="--n:2" d="M41 57 V22 H49 V57" pathLength="1" />
+                            <path class="i-trend" d="M8 30 L22 20 L32 25 L54 7 M44 7 H54 V17" pathLength="1" />
+                        </svg>
+                    </div>
+                </div>
+            </article>
+
+            <article class="sk-node sk-left" style="--x:23.9; --y:62; --i:2" data-key="ml">
+                <div class="sk-card" tabindex="0" role="group" aria-label="Machine Learning">
+                    <div class="sk-text">
+                        <h3>Machine Learning</h3>
+                        <ul class="sk-chips">
+                            <li class="strong"><span class="sk-star" aria-hidden="true">★</span>scikit-learn<span
+                                    class="sr-only"> (strongest skill)</span></li>
+                            <li>Multi-class classification</li>
+                            <li>Cross-validation</li>
+                            <li>TF-IDF</li>
+                            <li>Class imbalance</li>
+                        </ul>
+                    </div>
+                    <div class="sk-icon">
+                        <svg class="sk-ico" viewBox="0 0 64 64" aria-hidden="true">
+                            <path class="i-edges"
+                                d="M12 18 L32 10 M12 18 L32 32 M12 18 L32 54 M12 46 L32 10 M12 46 L32 32 M12 46 L32 54"
+                                pathLength="1" />
+                            <path class="i-edges" d="M32 10 L52 32 M32 32 L52 32 M32 54 L52 32" pathLength="1" />
+                            <circle class="i-node" style="--n:0" cx="12" cy="18" r="5" pathLength="1" />
+                            <circle class="i-node" style="--n:1" cx="12" cy="46" r="5" pathLength="1" />
+                            <circle class="i-node" style="--n:2" cx="32" cy="10" r="5" pathLength="1" />
+                            <circle class="i-node" style="--n:3" cx="32" cy="32" r="5" pathLength="1" />
+                            <circle class="i-node" style="--n:4" cx="32" cy="54" r="5" pathLength="1" />
+                            <circle class="i-node" style="--n:5" cx="52" cy="32" r="5" pathLength="1" />
+                        </svg>
+                    </div>
+                </div>
+            </article>
+
+            <article class="sk-node sk-left" style="--x:33.5; --y:86; --i:3" data-key="coursework">
+                <div class="sk-card" tabindex="0" role="group" aria-label="Coursework">
+                    <div class="sk-text">
+                        <h3>Coursework</h3>
+                        <ul class="sk-chips">
+                            <li>Statistics</li>
+                            <li>Machine learning</li>
+                            <li>DBMS</li>
+                            <li>Business analytics</li>
+                            <li>App development</li>
+                            <li>Cyber security</li>
+                        </ul>
+                    </div>
+                    <div class="sk-icon">
+                        <svg class="sk-ico" viewBox="0 0 64 64" aria-hidden="true">
+                            <path d="M32 10 L59 23 L32 36 L5 23 Z" pathLength="1" />
+                            <path d="M16 30 V41 C23 49 41 49 48 41 V30" pathLength="1" />
+                            <g class="i-tassel">
+                                <path d="M59 23 V40" pathLength="1" />
+                                <circle cx="59" cy="43" r="3" pathLength="1" />
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+            </article>
+
+            <article class="sk-node sk-right" style="--x:66.5; --y:14; --i:4" data-key="web">
+                <div class="sk-card" tabindex="0" role="group" aria-label="Web Development">
+                    <div class="sk-icon">
+                        <svg class="sk-ico" viewBox="0 0 64 64" aria-hidden="true">
+                            <rect x="4" y="8" width="56" height="46" rx="5" pathLength="1" />
+                            <path d="M4 20 H60" pathLength="1" />
+                            <circle cx="11" cy="14" r="1.6" pathLength="1" />
+                            <circle cx="17" cy="14" r="1.6" pathLength="1" />
+                            <path d="M11 30 H30 M11 38 H24 M11 46 H28" pathLength="1" />
+                            <rect x="38" y="27" width="16" height="14" rx="2" pathLength="1" />
+                            <path class="i-cur" d="M44 40 L44 56 L48.5 51.5 L52 59 L55 57.5 L51.5 50.5 L58 50 Z"
+                                pathLength="1" />
+                        </svg>
+                    </div>
+                    <div class="sk-text">
+                        <h3>Web Development</h3>
+                        <ul class="sk-chips">
+                            <li>Flask</li>
+                            <li>Jinja2</li>
+                            <li>SQLite</li>
+                            <li>Responsive layouts</li>
+                        </ul>
+                    </div>
+                </div>
+            </article>
+
+            <article class="sk-node sk-right" style="--x:76.1; --y:38; --i:5" data-key="genai">
+                <div class="sk-card" tabindex="0" role="group" aria-label="Generative AI">
+                    <div class="sk-icon">
+                        <svg class="sk-ico" viewBox="0 0 64 64" aria-hidden="true">
+                            <path d="M8 10 H42 Q48 10 48 16 V32 Q48 38 42 38 H26 L16 48 V38 H14 Q8 38 8 32 Z"
+                                pathLength="1" />
+                            <circle cx="17" cy="24" r="1.8" pathLength="1" />
+                            <circle cx="28" cy="24" r="1.8" pathLength="1" />
+                            <circle cx="39" cy="24" r="1.8" pathLength="1" />
+                            <path class="i-spark" d="M50 38 L53 46 L61 49 L53 52 L50 60 L47 52 L39 49 L47 46 Z"
+                                pathLength="1" />
+                        </svg>
+                    </div>
+                    <div class="sk-text">
+                        <h3>Generative AI</h3>
+                        <ul class="sk-chips">
+                            <li>RAG</li>
+                            <li>Groq API</li>
+                            <li>LlamaParse</li>
+                            <li>Cosine similarity</li>
+                        </ul>
+                    </div>
+                </div>
+            </article>
+
+            <article class="sk-node sk-right" style="--x:76.1; --y:62; --i:6" data-key="automation">
+                <div class="sk-card" tabindex="0" role="group" aria-label="Automation">
+                    <div class="sk-icon">
+                        <svg class="sk-ico" viewBox="0 0 64 64" aria-hidden="true">
+                            <path class="i-flow" d="M18 16 H40" pathLength="1" />
+                            <path class="i-flow" d="M49 24 C49 36 40 40 36 45" pathLength="1" />
+                            <path class="i-flow" d="M24 46 C16 42 12 34 12 23" pathLength="1" />
+                            <circle class="i-node" cx="12" cy="16" r="6" pathLength="1" />
+                            <rect class="i-node" x="40" y="8" width="18" height="16" rx="4" pathLength="1" />
+                            <circle class="i-node" cx="30" cy="50" r="7" pathLength="1" />
+                        </svg>
+                    </div>
+                    <div class="sk-text">
+                        <h3>Automation</h3>
+                        <ul class="sk-chips">
+                            <li>n8n</li>
+                            <li>Twilio WhatsApp</li>
+                            <li>Google Sheets</li>
+                        </ul>
+                    </div>
+                </div>
+            </article>
+
+            <article class="sk-node sk-right" style="--x:66.5; --y:86; --i:7" data-key="tools">
+                <div class="sk-card" tabindex="0" role="group" aria-label="Tools">
+                    <div class="sk-icon">
+                        <svg class="sk-ico" viewBox="0 0 64 64" aria-hidden="true">
+                            <path d="M16 17 V47" pathLength="1" />
+                            <path class="i-merge" d="M48 27 C48 40 16 34 16 47" pathLength="1" />
+                            <circle class="i-commit" style="--n:0" cx="16" cy="12" r="5" pathLength="1" />
+                            <circle class="i-commit" style="--n:1" cx="16" cy="52" r="5" pathLength="1" />
+                            <circle class="i-commit" style="--n:2" cx="48" cy="22" r="5" pathLength="1" />
+                        </svg>
+                    </div>
+                    <div class="sk-text">
+                        <h3>Tools</h3>
+                        <ul class="sk-chips">
+                            <li>Git & GitHub</li>
+                            <li>Docker</li>
+                            <li>Jupyter</li>
+                            <li>Kaggle</li>
+                            <li>ngrok</li>
+                            <li>uv</li>
+                        </ul>
+                    </div>
+                </div>
+            </article>
+
+        </div>
+
+        <p class="sk-legend"><span class="sk-key"><span aria-hidden="true">★</span> Highlighted</span> skills are my
+            strongest.</p>
+    </section>
+
+    <!-- ============ CONTACT ============ -->
+    <section class="contact" id="contact" aria-labelledby="contactTitle">
+        <div class="contact-wrap">
+
+            <!-- LEFT: robot, triangle and liquid shapes -->
+            <div class="contact-art" id="contactArt">
+                <div class="blob b1" aria-hidden="true"></div>
+                <div class="blob b2" aria-hidden="true"></div>
+                <div class="blob b3" aria-hidden="true"></div>
+
+                <svg class="art-tri" viewBox="0 0 400 360" aria-hidden="true" focusable="false">
+                    <defs>
+                        <linearGradient id="triFill" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#F6FBFA"></stop>
+                            <stop offset="1" stop-color="#CFE5E2"></stop>
+                        </linearGradient>
+                    </defs>
+                    <polygon points="200,46 354,316 46,316" fill="url(#triFill)" stroke="url(#triFill)"
+                        stroke-width="40" stroke-linejoin="round"></polygon>
+                </svg>
+
+                <i class="spark s1" aria-hidden="true"></i>
+                <i class="spark s2" aria-hidden="true"></i>
+                <i class="spark s3" aria-hidden="true"></i>
+                <i class="spark s4" aria-hidden="true"></i>
+
+                <div class="robot" id="robot">
+                    <div class="robot-hop">
+                        <div class="robot-tilt" id="robotTilt">
+                            <img class="robot-img" src="{{ url_for('static', filename='images/contact_robo.png') }}"
+                                alt="A friendly robot in a lab coat, wearing headphones and working on a laptop"
+                                width="1398" height="1125">
+                            <span class="ear-glow" aria-hidden="true"></span>
+                            <svg class="steam" viewBox="0 0 60 120" aria-hidden="true" focusable="false">
+                                <path d="M14 118 C4 96 24 84 14 62 C6 44 20 32 14 10"></path>
+                                <path d="M32 118 C22 94 42 82 32 58 C24 40 38 26 32 4"></path>
+                                <path d="M50 118 C40 98 58 86 50 66 C44 50 54 40 50 22"></path>
+                            </svg>
+                            <div class="robot-bubble" aria-hidden="true">
+                                <span>Hi there!</span>
+                                <span>Got an idea?</span>
+                                <span>Drop me a message &rarr;</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <ul class="art-chips">
+                    <li class="chip c1">
+                        <a href="mailto:nilunbd2007@gmail.com">
+                            <span class="chip-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="3" y="5" width="18" height="14" rx="2.5"></rect>
+                                    <path d="m4 7 8 6 8-6"></path>
+                                </svg></span>
+                            <span>nilunbd2007@gmail.com</span>
+                        </a>
+                    </li>
+                    <li class="chip c2">
+                        <a href="https://www.linkedin.com/in/nilesh-pandey-1a403933a/" target="_blank"
+                            rel="noopener noreferrer">
+                            <span class="chip-ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path
+                                        d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11.5H3V9.75Zm6.5 0h3.84v1.57h.06c.53-1 1.84-2.07 3.78-2.07 4.04 0 4.82 2.66 4.82 6.1v5.9h-4v-5.23c0-1.25-.02-2.86-1.74-2.86-1.74 0-2.01 1.36-2.01 2.77v5.32h-4V9.75Z">
+                                    </path>
+                                </svg></span>
+                            <span>LinkedIn</span>
+                        </a>
+                    </li>
+                    <li class="chip c3">
+                        <a href="https://github.com/NileshPandey11" target="_blank" rel="noopener noreferrer">
+                            <span class="chip-ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path
+                                        d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49v-1.7c-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.9-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.9.86.09-.66.35-1.12.63-1.37-2.22-.26-4.55-1.14-4.55-5.05 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.72 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 6.84c.85 0 1.7.12 2.5.35 1.9-1.33 2.74-1.05 2.74-1.05.55 1.42.2 2.46.1 2.72.64.72 1.03 1.63 1.03 2.75 0 3.92-2.34 4.79-4.57 5.04.36.32.68.94.68 1.9v2.81c0 .27.18.59.69.49A10.25 10.25 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z">
+                                    </path>
+                                </svg></span>
+                            <span>GitHub</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- RIGHT: the form -->
+            <div class="contact-form-side">
+                <h2 class="contact-title" id="contactTitle">Let’s build something together.</h2>
+                <p class="contact-sub">Have a project, an internship or just an idea? Send me a note. I read every
+                    message.</p>
+
+                <form class="cform" id="contactForm" novalidate>
+                    <div class="cform-row">
+                        <div class="field">
+                            <input id="cName" name="name" type="text" autocomplete="name" maxlength="100"
+                                placeholder=" " required aria-describedby="cNameErr">
+                            <label for="cName">Your name</label>
+                            <p class="field-error" id="cNameErr" role="alert"></p>
+                        </div>
+                        <div class="field">
+                            <input id="cEmail" name="email" type="email" autocomplete="email" maxlength="200"
+                                placeholder=" " required aria-describedby="cEmailErr">
+                            <label for="cEmail">Email address</label>
+                            <p class="field-error" id="cEmailErr" role="alert"></p>
+                        </div>
+                    </div>
+
+                    <fieldset class="topics">
+                        <legend>What’s it about?</legend>
+                        <label class="topic"><input type="radio" name="topic" value="A project"><span>A
+                                project</span></label>
+                        <label class="topic"><input type="radio" name="topic" value="An internship"><span>An
+                                internship</span></label>
+                        <label class="topic"><input type="radio" name="topic" value="Freelance work"><span>Freelance
+                                work</span></label>
+                        <label class="topic"><input type="radio" name="topic" value="Just saying hi"><span>Just saying
+                                hi</span></label>
+                    </fieldset>
+
+                    <div class="field">
+                        <textarea id="cMessage" name="message" rows="4" maxlength="1000" placeholder=" " required
+                            aria-describedby="cMessageErr"></textarea>
+                        <label for="cMessage">Your message</label>
+                        <span class="field-count" id="cCount" aria-hidden="true">0 / 1000</span>
+                        <p class="field-error" id="cMessageErr" role="alert"></p>
+                    </div>
+
+                    <!-- Spam trap: real visitors never see or fill this -->
+                    <div class="hp" aria-hidden="true">
+                        <label>Leave this empty<input type="text" name="website" tabindex="-1"
+                                autocomplete="off"></label>
+                    </div>
+
+                    <div class="cform-actions">
+                        <div class="cbtn-wrap">
+                            <button class="cbtn" type="submit" id="contactSubmit">
+                                <span class="cbtn-label">Send message</span>
+                                <span class="cbtn-icon" aria-hidden="true">
+                                    <svg class="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M5 12h14M13 6l6 6-6 6"></path>
+                                    </svg>
+                                    <i class="i-spin"></i>
+                                    <svg class="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                                        <path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"></path>
+                                    </svg>
+                                </span>
+                            </button>
+                        </div>
+                        <p class="cform-status" id="contactStatus" role="status" aria-live="polite"></p>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="site-foot">
+            <p class="foot-name">Nilesh Pandey</p>
+            <nav class="foot-links" aria-label="Footer">
+                <a href="https://www.linkedin.com/in/nilesh-pandey-1a403933a/" target="_blank"
+                    rel="noopener noreferrer">LinkedIn</a>
+                <a href="https://github.com/NileshPandey11" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="mailto:nilunbd2007@gmail.com">Email</a>
+            </nav>
+            <p class="foot-copy">&copy; 2026 Nilesh Pandey. Designed and built from scratch.</p>
+        </footer>
+    </section>
+
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/flipnav.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/herochat.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/doors.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/certs.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/skills.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/contact.js') }}"></script>
 </body>
+
 </html>

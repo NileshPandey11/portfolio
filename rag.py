@@ -6,6 +6,10 @@ from sentence_transformers import SentenceTransformer, util
 load_dotenv()
 MODEL = "openai/gpt-oss-20b"
 
+GROQ_API_KEY = os.getenv('GROQ_API_KEY')
+if not GROQ_API_KEY:
+    raise RuntimeError("Groq key is not set in the .env file")
+
 CHUNK_SIZE = 400
 OVERLAP = 50
 
@@ -48,15 +52,20 @@ def ask_llm(question, chunks):
         "Keep answers to at most 2 sentences unless the visitor asks for more detail.\n\n"
         f"Context:\n{context}\n\nQuestion:\n{question}\n\nAnswer:"
     )
-    response = requests.post(
-        'https://api.groq.com/openai/v1/chat/completions',
-        headers={'Authorization': 'Bearer ' + os.getenv('GROQ_API_KEY')},
-        json={'model': MODEL, 'messages': [{'role': 'user', 'content': prompt}], 'temperature': 0},
-        timeout=30
-    )
-    data = response.json()
+    try:
+        response = requests.post(
+            'https://api.groq.com/openai/v1/chat/completions',
+            headers={'Authorization': 'Bearer ' + GROQ_API_KEY},
+            json={'model': MODEL,  'messages':[{'role':'user', 'content': prompt}], 'temperature': 0},
+            timeout=30
+        )
+        response.raise_for_status()
+        data = response.json()
+    except (requests.RequestException, ValueError) as e:
+        raise RuntimeError(f"Groq request failed: {e}") from e
+
     if 'choices' not in data:
-        return f"Groq Error: {data}"
+        raise RuntimeError(f"Groq returned an unexpected response: {data}")
     return data['choices'][0]['message']['content']
 
 CACHE_FILE = "results/cache.json"
@@ -78,7 +87,6 @@ def ask_llm_cached(question, chunks):
     if key in cache:
         return cache[key]['answer']
     answer = ask_llm(question, chunks)
-    if not answer.startswith('Groq Error'):
-        cache[key] = {'question': question, 'answer': answer}
-        _save_cache(cache)
+    cache[key] = {'question': question, 'answer': answer}
+    _save_cache(cache)
     return answer 

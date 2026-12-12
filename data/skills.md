@@ -12,29 +12,30 @@
 - scikit-learn: used for supervised machine learning, including multi-class classification and cross-validation, in the Comment Category Prediction Kaggle project
 - Exploratory data analysis, trend analysis, and demand or inventory analysis: done in the BDM capstone
 - Statistical inference
-- Text feature engineering with TF-IDF: used in the Comment Category Prediction Kaggle project and in the Portfolio RAG Chatbot retrieval
+- Text feature engineering with TF-IDF: used in the Comment Category Prediction Kaggle project
 - Handling class imbalance in classification problems
 - MS Excel: used for data analysis
 
 ## Web Development (Nilesh Pandey)
-- Flask: web framework used for backend routing and APIs in the Portfolio RAG Chatbot (chat API and routes) and in other web applications
+- Flask: web framework used for backend routing and APIs in the Portfolio RAG Chatbot and in other web applications
 - Jinja2: templates used with Flask for rendering web pages
-- SQLite: database used with Flask to store application data and chat history in the Portfolio RAG Chatbot
+- SQLite: database used with Flask to store application data
 - Responsive layouts with HTML and CSS
 
 ## Generative AI and Automation (Nilesh Pandey)
-- Retrieval-augmented generation (RAG): built the Portfolio RAG Chatbot using TF-IDF retrieval and cosine similarity
-- Groq API: used in the Portfolio RAG Chatbot for running large language models
+- Retrieval-augmented generation (RAG): built the Portfolio RAG Chatbot using Sentence Transformers embeddings and cosine similarity
+- Sentence Transformers (all-MiniLM-L6-v2): used to create text embeddings for retrieval
+- Groq API: used to run large language models in the Portfolio RAG Chatbot and the Passport Automation workflow
 - LlamaParse: used for converting documents into text
 - n8n: used for building automation workflows
 - Twilio: used for WhatsApp messaging
 - Google Sheets integration: used for storing data
 
 ## Projects and Technologies Used (Nilesh Pandey)
-- Portfolio RAG Chatbot: built with Python, Flask, Jinja2, SQLite (chat history), HTML, CSS, JavaScript, TF-IDF, cosine similarity, and the Groq API
+- Portfolio RAG Chatbot: built with Python, Flask, Jinja2, HTML, CSS, JavaScript, Sentence Transformers, cosine similarity, and the Groq API
+- Passport Automation: built with n8n, LlamaParse, Groq, Google Sheets, Twilio, Docker, and ngrok
 - Comment Category Prediction (Kaggle project): built with Python, pandas, scikit-learn, TF-IDF, multi-class classification, cross-validation, and class imbalance handling
 - BDM capstone: built with Python, pandas, SQL, and Excel for demand and inventory analysis
-- Web development: I build web applications using Flask, Jinja2, SQLite, HTML, CSS, and JavaScript, as in the Portfolio RAG Chatbot.
 
 ## Tools and Platforms (Nilesh Pandey)
 - Git and GitHub: used for version control and project hosting
@@ -54,4 +55,4 @@
 - Software Conceptual Design (NPTEL)
 
 ## Strongest Skills (Nilesh Pandey)
-My strongest skills are Python for data analysis, pandas and scikit-learn for machine learning, and SQL with relational database design. I have applied these in my BDM capstone, the Comment Category Prediction Kaggle project, and the Portfolio RAG Chatbot.
+My strongest skills are Python, retrieval-augmented generation with LLMs, and machine learning with pandas and scikit-learn. I have applied these in the Portfolio RAG Chatbot and the Comment Category Prediction Kaggle project.

@@ -1,7 +1,7 @@
 # Education of Nilesh Pandey
 
 ## Bachelor of Science in Data Science and Applications, IIT Madras
-- Institution: Indian Institute of Madras (IIT Madras), Centre for Outreach and Digital Education
+- Institution: Indian Institute of Technology Madras (IIT Madras), Centre for Outreach and Digital Education
 - Degree: B.S. in Data Science and Applications
 - Status: Currently pursuing this degree
 - Relevant coursework: Statistics for Data Science, Machine Learning Foundations and Techniques, Database Management Systems, Business Analytics, Tools in Data Science, Programming in Python, Business Data Management, and Modern Application Development

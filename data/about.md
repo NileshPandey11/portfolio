@@ -18,7 +18,7 @@ My programming languages are Python, SQL, HTML, and CSS. My data and machine lea
 - NPTEL, Software Conceptual Design (August-September 2026, IIT Bombay), 81 percent
 
 ## Goals
-I am looking for a data analytics or data science internship or job role where I can apply analytical modelling to practical business problems.
+I am looking for an AI engineering internship, especially in retrieval-augmented generation (RAG) and LLM applications.
 
 ## Working Style and Strengths
 I am comfortable working on my own and in teams. My strengths are taking messy, unstructured data and making it usable, explaining technical results in simple business language, and learning new tools quickly by building small projects. I prefer hands-on learning, so most of my skills come from building and debugging real projects.

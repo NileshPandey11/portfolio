@@ -19,7 +19,7 @@
 ## Web Development (Nilesh Pandey)
 - Flask: web framework used for backend routing and APIs in the Portfolio RAG Chatbot and in other web applications
 - Jinja2: templates used with Flask for rendering web pages
-- SQLite: database used with Flask to store application data
+- SQLite: database used with Flask in my other web applications (the Portfolio RAG Chatbot does not use a database)
 - Responsive layouts with HTML and CSS
 
 ## Generative AI and Automation (Nilesh Pandey)

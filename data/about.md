@@ -17,8 +17,8 @@ My programming languages are Python, SQL, HTML, and CSS. My data and machine lea
 - NPTEL, Cyber Security and Privacy (July-October 2026, IIT Madras), 76 percent
 - NPTEL, Software Conceptual Design (August-September 2026, IIT Bombay), 81 percent
 
-## Goals
-I am looking for an AI engineering internship, especially in retrieval-augmented generation (RAG) and LLM applications.
+## Goals: the job or internship I am looking for
+The kind of job I am looking for is an AI engineering internship, especially in retrieval-augmented generation (RAG) and LLM applications.
 
 ## Working Style and Strengths
 I am comfortable working on my own and in teams. My strengths are taking messy, unstructured data and making it usable, explaining technical results in simple business language, and learning new tools quickly by building small projects. I prefer hands-on learning, so most of my skills come from building and debugging real projects.

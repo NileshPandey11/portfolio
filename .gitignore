@@ -10,4 +10,9 @@ wheels/
 .venv
 .env
 
+# App data / cache
 results/cache.json
+results/old_cache.json
+
+# Downloaded embedding models
+models/

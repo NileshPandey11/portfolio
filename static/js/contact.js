@@ -13,7 +13,7 @@
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const MAIL_TO = 'nilunbd2007@gmail.com';
-    const ENDPOINT = '/api/contact';
+    const ENDPOINT = 'https://api.web3forms.com/submit';
     const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
     /* ---------- Entrance ---------- */
@@ -201,23 +201,20 @@
             const timer = setTimeout(function () { controller.abort(); }, 10000);
             const res = await fetch(ENDPOINT, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
                 body: JSON.stringify({
+                    access_key: '8fe1afdf-40e7-4946-9ae4-2e889a9abb8c',
+                    subject: (data.topic || 'Hello') + ': ' + data.name,
                     name: data.name,
                     email: data.email,
                     topic: data.topic,
                     message: data.message,
-                    captcha: captcha
+                    'h-captcha-response': captcha
                 }),
                 signal: controller.signal
             });
             clearTimeout(timer);
 
-            if (res.status === 429) {
-                setState('idle');
-                say('Too many messages. Please try again later.', true);
-                return;
-            }
             if (!res.ok) throw new Error('Request failed: ' + res.status);
 
             setState('sent');

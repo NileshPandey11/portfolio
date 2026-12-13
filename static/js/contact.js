@@ -13,7 +13,7 @@
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const MAIL_TO = 'nilunbd2007@gmail.com';
-    const ENDPOINT = 'https://api.web3forms.com/submit';
+    const ENDPOINT = '/api/contact';
     const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
     /* ---------- Entrance ---------- */
@@ -191,29 +191,38 @@
             topic: topic ? topic.value : '',
             message: message.value.trim()
         };
+        const captcha = (form.querySelector('[name="h-captcha-response"]') || {}).value || '';
 
         setState('sending');
         say('');
 
         try {
             const controller = new AbortController();
-            const timer = setTimeout(function () { controller.abort(); }, 8000);
+            const timer = setTimeout(function () { controller.abort(); }, 10000);
             const res = await fetch(ENDPOINT, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    access_key: '8fe1afdf-40e7-4946-9ae4-2e889a9abb8c',
-                    subject: (data.topic || 'Hello') + ': ' + data.name,
-                    name: data.name, email: data.email, topic: data.topic, message: data.message
+                    name: data.name,
+                    email: data.email,
+                    topic: data.topic,
+                    message: data.message,
+                    captcha: captcha
                 }),
                 signal: controller.signal
             });
             clearTimeout(timer);
 
+            if (res.status === 429) {
+                setState('idle');
+                say('Too many messages. Please try again later.', true);
+                return;
+            }
             if (!res.ok) throw new Error('Request failed: ' + res.status);
 
             setState('sent');
             say('Thank you, ' + data.name.split(' ')[0] + '. Your message is on its way.');
+            if (window.hcaptcha) hcaptcha.reset();
             celebrate();
             resetForm();
         } catch (err) {

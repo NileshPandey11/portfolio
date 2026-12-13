@@ -63,6 +63,7 @@ def contact():
     }
     try:
         r = requests.post("https://api.web3forms.com/submit", json=payload, timeout=8)
+        app.logger.error("W3F %s %s", r.status_code, r.text[:300])
         ok = r.ok and r.json().get("success")
     except Exception:
         ok = False
